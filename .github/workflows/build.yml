@@ -16,4 +16,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extrac
+      - name: Extract project
+        run: unzip -q "$(ls -t *.zip | head -n1)" -d src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: src/UcjueNotes
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp src/UcjueNotes/app/build/outputs/apk/release/app-release.apk UcjueNotes.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Ucjue Notes build ${{ github.run_number }}
+          files: UcjueNotes.apk
